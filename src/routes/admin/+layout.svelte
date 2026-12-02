@@ -60,13 +60,15 @@
 	<meta name="apple-mobile-web-app-capable" content="yes" />
 	<meta name="mobile-web-app-capable" content="yes" />
 	<meta name="apple-mobile-web-app-title" content="Admin" />
-	<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-	<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-	<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+	<meta name="theme-color" content="#0a0a0a" />
 </svelte:head>
 
 <div class="admin-root min-h-dvh">
-	<main class="mx-auto max-w-2xl px-4 pt-4 {data.authed ? 'pb-28' : 'pb-8'}">
+	<main
+		class="mx-auto max-w-2xl px-4 {data.authed ? 'pb-28' : 'pb-8'}"
+		style="padding-top: max(env(safe-area-inset-top), 1rem); padding-left: max(env(safe-area-inset-left), 1rem); padding-right: max(env(safe-area-inset-right), 1rem)"
+	>
 		{@render children()}
 	</main>
 

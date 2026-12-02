@@ -29,7 +29,19 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	const response = await resolve(event);
+	const isAdmin = path === '/admin' || path.startsWith('/admin/');
+	const response = await resolve(
+		event,
+		isAdmin
+			? {
+					// Admin pages theme the whole document and draw under the iOS status bar / home indicator.
+					transformPageChunk: ({ html }) =>
+						html
+							.replace('<html lang="en">', '<html lang="en" class="admin">')
+							.replace('initial-scale=1"', 'initial-scale=1, viewport-fit=cover"')
+				}
+			: undefined
+	);
 	if (path.startsWith('/admin')) {
 		response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 		response.headers.set('Cache-Control', 'no-store');
