@@ -1,0 +1,20 @@
+{
+	"id": "/admin",
+	"name": "chris.software admin",
+	"short_name": "Admin",
+	"description": "Personal admin portal and notification inbox",
+	"start_url": "/admin",
+	"scope": "/admin/",
+	"display": "standalone",
+	"background_color": "#0a0a0a",
+	"theme_color": "#0a0a0a",
+	"icons": [
+		{ "src": "/admin/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+		{ "src": "/admin/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+		{ "src": "/admin/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+	],
+	"shortcuts": [
+		{ "name": "Unread", "url": "/admin?filter=unread" },
+		{ "name": "Sources", "url": "/admin/sources" }
+	]
+}
