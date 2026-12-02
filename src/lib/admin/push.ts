@@ -73,6 +73,30 @@ function deviceLabel(): string {
 	return [os, browser, isStandalone() ? 'app' : ''].filter(Boolean).join(' · ');
 }
 
+/** Remembers that the user wants push on this device, so the app can repair it. */
+const WANTED = 'admin-push-wanted';
+
+function sameKey(sub: PushSubscription, key: Uint8Array): boolean {
+	const existing = sub.options.applicationServerKey;
+	if (!existing || existing.byteLength !== key.length) return false;
+	const a = new Uint8Array(existing);
+	return a.every((b, i) => b === key[i]);
+}
+
+async function postSubscription(sub: PushSubscription, sync = false) {
+	const res = await fetch('/admin/api/push', {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify({ subscription: sub.toJSON(), label: deviceLabel(), sync })
+	});
+	if (!res.ok) throw new Error(`Server refused the subscription (${res.status}).`);
+	return (await res.json()) as { ok: boolean; known: boolean };
+}
+
+async function subscribe(reg: ServiceWorkerRegistration, key: Uint8Array<ArrayBuffer>) {
+	return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+}
+
 /** Must be called from a user gesture (tap) — iOS requires it. */
 export async function enablePush(vapidPublicKey: string): Promise<PushSubscription> {
 	const permission = await Notification.requestPermission();
@@ -81,26 +105,19 @@ export async function enablePush(vapidPublicKey: string): Promise<PushSubscripti
 	await navigator.serviceWorker.ready;
 	const key = keyBytes(vapidPublicKey);
 	let sub = await reg.pushManager.getSubscription();
-	if (sub) {
-		// Re-subscribe if the server's VAPID key changed.
-		const existing = sub.options.applicationServerKey;
-		const same = existing && new Uint8Array(existing).every((b, i) => b === key[i]);
-		if (!same) {
-			await sub.unsubscribe();
-			sub = null;
-		}
+	if (sub && !sameKey(sub, key)) {
+		// The server's VAPID key changed.
+		await sub.unsubscribe();
+		sub = null;
 	}
-	sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-	const res = await fetch('/admin/api/push', {
-		method: 'POST',
-		headers: { 'content-type': 'application/json' },
-		body: JSON.stringify({ subscription: sub.toJSON(), label: deviceLabel() })
-	});
-	if (!res.ok) throw new Error(`Server refused the subscription (${res.status}).`);
+	sub ??= await subscribe(reg, key);
+	await postSubscription(sub);
+	localStorage.setItem(WANTED, '1');
 	return sub;
 }
 
 export async function disablePush(): Promise<void> {
+	localStorage.removeItem(WANTED);
 	const sub = await currentSubscription();
 	if (!sub) return;
 	await fetch('/admin/api/push', {
@@ -109,4 +126,42 @@ export async function disablePush(): Promise<void> {
 		body: JSON.stringify({ endpoint: sub.endpoint })
 	});
 	await sub.unsubscribe();
+}
+
+export type SyncResult = 'off' | 'ok' | 'repaired' | 'needs-tap';
+
+/**
+ * Run whenever the app opens. If this device should get notifications, makes sure
+ * the browser still has a subscription and the server still has it on file,
+ * replacing it if the push service dropped or rotated it.
+ */
+export async function syncPush(vapidPublicKey: string): Promise<SyncResult> {
+	if (pushSupport() !== 'ok' || Notification.permission !== 'granted') return 'off';
+	const reg = await navigator.serviceWorker.getRegistration('/admin/');
+	if (!reg) return 'off';
+	let sub = await reg.pushManager.getSubscription();
+
+	// Devices set up before this flag existed: an existing subscription means "wanted".
+	if (sub) localStorage.setItem(WANTED, '1');
+	if (localStorage.getItem(WANTED) !== '1') return 'off';
+
+	const key = keyBytes(vapidPublicKey);
+	if (sub && !sameKey(sub, key)) {
+		await sub.unsubscribe();
+		sub = null;
+	}
+	if (sub) {
+		const { known } = await postSubscription(sub, true);
+		if (known) return 'ok';
+		// Server dropped it (push service reported it gone): start over.
+		await sub.unsubscribe();
+	}
+	try {
+		await navigator.serviceWorker.ready;
+		await postSubscription(await subscribe(reg, key));
+		return 'repaired';
+	} catch {
+		// Some browsers only allow subscribing from a tap.
+		return 'needs-tap';
+	}
 }

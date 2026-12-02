@@ -137,6 +137,10 @@
 				</li>
 			{/each}
 		</ul>
+		<p class="border-t px-4 py-3 text-xs text-muted-foreground">
+			A removed device signs itself back up the next time it opens the app. To stop one for good,
+			use Turn off on that device.
+		</p>
 	{/if}
 </section>
 

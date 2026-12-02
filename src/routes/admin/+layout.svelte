@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { invalidate } from '$app/navigation';
-	import { registerSW } from '$lib/admin/push';
+	import { enablePush, registerSW, syncPush, type SyncResult } from '$lib/admin/push';
 
 	let { data, children } = $props();
 
@@ -22,6 +22,34 @@
 			? page.url.pathname === '/admin' || page.url.pathname.startsWith('/admin/n/')
 			: page.url.pathname.startsWith(href);
 
+	// Check this device's push registration on open (and at most hourly after), and
+	// repair it if the push service dropped or replaced it.
+	let pushState = $state<SyncResult>('off');
+	let lastSync = 0;
+	async function checkPush() {
+		if (!data.authed || !data.vapidPublicKey || Date.now() - lastSync < 3600_000) return;
+		lastSync = Date.now();
+		pushState = await syncPush(data.vapidPublicKey).catch(() => 'off' as const);
+		if (pushState === 'repaired') invalidate('admin:data');
+	}
+	$effect(() => {
+		if (data.authed) checkPush();
+	});
+
+	let repairing = $state(false);
+	async function repairPush() {
+		repairing = true;
+		try {
+			await enablePush(data.vapidPublicKey);
+			pushState = 'ok';
+			invalidate('admin:data');
+		} catch {
+			/* leave the banner up */
+		} finally {
+			repairing = false;
+		}
+	}
+
 	onMount(() => {
 		if (!data.authed || !('serviceWorker' in navigator)) return;
 		registerSW().catch(() => {});
@@ -30,7 +58,9 @@
 			if (e.data?.type === 'push') invalidate('admin:data');
 		};
 		const onVisible = () => {
-			if (document.visibilityState === 'visible') invalidate('admin:data');
+			if (document.visibilityState !== 'visible') return;
+			invalidate('admin:data');
+			checkPush();
 		};
 		navigator.serviceWorker.addEventListener('message', onMessage);
 		document.addEventListener('visibilitychange', onVisible);
@@ -69,6 +99,20 @@
 		class="mx-auto max-w-2xl px-4 {data.authed ? 'pb-28' : 'pb-8'}"
 		style="padding-top: max(env(safe-area-inset-top), 1rem); padding-left: max(env(safe-area-inset-left), 1rem); padding-right: max(env(safe-area-inset-right), 1rem)"
 	>
+		{#if data.authed && pushState === 'needs-tap'}
+			<div
+				class="mb-4 flex items-center gap-3 rounded-2xl border border-[#D4537E]/50 bg-card px-4 py-3 text-sm"
+			>
+				<p class="flex-1">Notifications stopped on this device.</p>
+				<button
+					onclick={repairPush}
+					disabled={repairing}
+					class="rounded-lg bg-foreground px-3 py-1.5 font-medium text-background disabled:opacity-50"
+				>
+					{repairing ? 'Turning on…' : 'Turn back on'}
+				</button>
+			</div>
+		{/if}
 		{@render children()}
 	</main>
 

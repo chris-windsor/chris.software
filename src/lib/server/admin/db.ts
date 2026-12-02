@@ -273,6 +273,12 @@ export function deleteDevice(id: number) {
 	getDb().prepare('DELETE FROM push_devices WHERE id = ?').run(id);
 }
 
+export function getDeviceByEndpoint(endpoint: string): PushDevice | undefined {
+	return getDb().prepare('SELECT * FROM push_devices WHERE endpoint = ?').get(endpoint) as
+		| PushDevice
+		| undefined;
+}
+
 export function deleteDeviceByEndpoint(endpoint: string) {
 	getDb().prepare('DELETE FROM push_devices WHERE endpoint = ?').run(endpoint);
 }

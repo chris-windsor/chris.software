@@ -49,3 +49,30 @@ self.addEventListener('notificationclick', (event) => {
 		})
 	);
 });
+
+// The push service replaced or expired this device's subscription (Firefox fires
+// this; Safari and Chrome mostly don't, so the app also re-checks on every open).
+self.addEventListener('pushsubscriptionchange', (event) => {
+	event.waitUntil(
+		(async () => {
+			let sub = event.newSubscription;
+			if (!sub) {
+				const key = event.oldSubscription?.options?.applicationServerKey;
+				if (!key) return;
+				sub = await self.registration.pushManager.subscribe({
+					userVisibleOnly: true,
+					applicationServerKey: key
+				});
+			}
+			await fetch('/admin/api/push', {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({
+					subscription: sub.toJSON(),
+					oldEndpoint: event.oldSubscription?.endpoint
+				})
+			});
+		})().catch(() => {})
+	);
+});
