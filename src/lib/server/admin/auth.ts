@@ -61,6 +61,18 @@ export function isValidSession(value: string | undefined): boolean {
 	return Number.isFinite(expires) && expires > Date.now();
 }
 
+/**
+ * Sliding session: once a valid session is more than a day old, issue a fresh
+ * one-year cookie, so the app only signs you out after a year of not opening it.
+ */
+export function renewSessionIfStale(cookies: Cookies, secure: boolean) {
+	const value = cookies.get(SESSION_COOKIE);
+	const expires = Number(value?.split('.')[0]);
+	if (Number.isFinite(expires) && expires - Date.now() < (SESSION_DAYS - 1) * 864e5) {
+		createSession(cookies, secure);
+	}
+}
+
 // Tiny in-memory throttle: 10 failed logins per IP per 15 minutes.
 const failures = new Map<string, { count: number; until: number }>();
 

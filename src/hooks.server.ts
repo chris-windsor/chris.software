@@ -1,5 +1,5 @@
 import { error, redirect, type Handle } from '@sveltejs/kit';
-import { isValidSession, SESSION_COOKIE } from '$lib/server/admin/auth';
+import { isValidSession, renewSessionIfStale, SESSION_COOKIE } from '$lib/server/admin/auth';
 
 const FORM_TYPES = ['application/x-www-form-urlencoded', 'multipart/form-data', 'text/plain'];
 
@@ -22,6 +22,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	if (path === '/admin' || path.startsWith('/admin/')) {
 		const authed = isValidSession(cookies.get(SESSION_COOKIE));
 		event.locals.admin = authed;
+		if (authed) renewSessionIfStale(cookies, url.protocol === 'https:');
 		const isPublic = path === '/admin/login' || path.startsWith('/admin/login/');
 		if (!authed && !isPublic) {
 			if (path.startsWith('/admin/api/')) error(401, 'Not signed in');
