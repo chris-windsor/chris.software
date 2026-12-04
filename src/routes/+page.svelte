@@ -209,6 +209,9 @@
 	<title>Chris Windsor · software engineer</title>
 	<meta name="description" content={description} />
 	<link rel="canonical" href={`${siteUrl}/`} />
+	<link rel="manifest" href="/manifest.webmanifest" />
+	<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+	<meta name="apple-mobile-web-app-title" content="chris.software" />
 	<meta property="og:type" content="profile" />
 	<meta property="og:site_name" content="chris.software" />
 	<meta property="og:url" content={`${siteUrl}/`} />

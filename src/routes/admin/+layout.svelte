@@ -86,7 +86,7 @@
 	<title>{data.unread ? `(${data.unread}) ` : ''}admin · chris.software</title>
 	<meta name="robots" content="noindex, nofollow" />
 	<link rel="manifest" href="/admin/manifest.webmanifest" />
-	<link rel="apple-touch-icon" href="/admin/icons/apple-touch-icon.png" />
+	<link rel="apple-touch-icon" href="/admin/icons/apple-touch-icon.png?v=2" />
 	<meta name="apple-mobile-web-app-capable" content="yes" />
 	<meta name="mobile-web-app-capable" content="yes" />
 	<meta name="apple-mobile-web-app-title" content="Admin" />
