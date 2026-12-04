@@ -95,9 +95,15 @@
 </svelte:head>
 
 <div class="admin-root min-h-dvh">
+	<!-- Solid strip behind the iOS status bar so content never scrolls up under the clock. -->
+	<div
+		class="pointer-events-none fixed inset-x-0 top-0 z-30 bg-[var(--background)]"
+		style="height: env(safe-area-inset-top)"
+		aria-hidden="true"
+	></div>
 	<main
 		class="mx-auto max-w-2xl px-4 {data.authed ? 'pb-28' : 'pb-8'}"
-		style="padding-top: max(env(safe-area-inset-top), 1rem); padding-left: max(env(safe-area-inset-left), 1rem); padding-right: max(env(safe-area-inset-right), 1rem)"
+		style="padding-top: calc(env(safe-area-inset-top) + 1rem); padding-left: max(env(safe-area-inset-left), 1rem); padding-right: max(env(safe-area-inset-right), 1rem)"
 	>
 		{#if data.authed && pushState === 'needs-tap'}
 			<div
