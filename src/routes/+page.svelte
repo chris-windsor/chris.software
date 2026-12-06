@@ -53,7 +53,7 @@
 			hero: {
 				kind: 'image',
 				src: windowseatHero,
-				alt: 'windowseat.photos home page: photos from the window seat, with a grid of trending shots'
+				alt: 'windowseat.photos home page in a browser window: photos from the window seat, with a grid of trending shots'
 			},
 			platforms: 'iPhone · iPad · web',
 			category: 'SocialNetworkingApplication',
