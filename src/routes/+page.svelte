@@ -39,7 +39,7 @@
 			hero: {
 				kind: 'image',
 				src: reaerolizeHero,
-				alt: 'reaerolize: live air traffic over New York'
+				alt: 'reaerolize: glowing flight paths across the United States'
 			},
 			platforms: 'iPhone · iPad · web',
 			category: 'TravelApplication',
@@ -288,9 +288,9 @@
 						Chris Windsor
 					</h1>
 					<p class="mt-2 font-mono text-sm text-muted-foreground">software engineer</p>
-					{@render aboutParagraph(`i started tinkering with computers at age 5
-					and started programming at age 9 on a Raspberry Pi. i have spent tens of thousands of
-					hours since then building whatever my heart desired.`)}
+					{@render aboutParagraph(
+						`i started tinkering with computers at age 5 and got into programming at age 9 with a raspberry pi and a couple breadboards. i became wholly invested in software engineering after building dozens of plugins for Minecraft servers. in the 15 years since then, I have spent tens of thousands of hours building whatever I could imagine.`
+					)}
 					{@render aboutParagraph(
 						`my dream is to use the full potential of my skills in combination with aviation or performance cars.`
 					)}
