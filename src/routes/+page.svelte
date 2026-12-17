@@ -15,6 +15,7 @@
 	import windowseatHero from '$lib/assets/projects/windowseat-hero.jpg';
 	import dinersaursIcon from '$lib/assets/projects/dinersaurs-icon.jpg';
 	import dinersaursHero from '$lib/assets/projects/dinersaurs-hero.jpg';
+	import topotoolsHero from '$lib/assets/projects/topotools-hero.jpg';
 
 	type Hero = { kind: 'image'; src: string; alt: string } | { kind: 'gradient' };
 
@@ -53,7 +54,7 @@
 			hero: {
 				kind: 'image',
 				src: windowseatHero,
-				alt: 'windowseat.photos home page in a browser window: photos from the window seat, with a grid of trending shots'
+				alt: 'windowseat.photos: photos from the window seat, beside an airplane window looking out over mountains'
 			},
 			platforms: 'iPhone · iPad · web',
 			category: 'SocialNetworkingApplication',
@@ -76,7 +77,11 @@
 		{
 			name: 'topo.tools',
 			href: 'https://topo.tools',
-			hero: { kind: 'gradient' },
+			hero: {
+				kind: 'image',
+				src: topotoolsHero,
+				alt: 'topo.tools: two bearing cones crossing on a target over a contour map'
+			},
 			platforms: 'web',
 			category: 'ReferenceApplication',
 			description: 'toolset for researchers to query and scan maps and imagery simultaneously'
@@ -289,7 +294,7 @@
 					</h1>
 					<p class="mt-2 font-mono text-sm text-muted-foreground">software engineer</p>
 					{@render aboutParagraph(
-						`i started tinkering with computers at age 5 and got into programming at age 9 with a raspberry pi and a couple breadboards. i became wholly invested in software engineering after building dozens of plugins for Minecraft servers. in the 15 years since then, I have spent tens of thousands of hours building whatever I could imagine.`
+						`i started tinkering with computers at age 5 and got into programming at age 9 with a raspberry pi and a couple breadboards. i became wholly invested in software engineering after building dozens of plugins for minecraft servers. in the 15 years since then, i have spent tens of thousands of hours building whatever i could imagine.`
 					)}
 					{@render aboutParagraph(
 						`my dream is to use the full potential of my skills in combination with aviation or performance cars.`
