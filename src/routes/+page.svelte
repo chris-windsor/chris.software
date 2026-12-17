@@ -17,6 +17,19 @@
 	import dinersaursHero from '$lib/assets/projects/dinersaurs-hero.jpg';
 	import topotoolsHero from '$lib/assets/projects/topotools-hero.jpg';
 
+	const lastCommit = __LAST_COMMIT__;
+	// "dec 17 2026": month day year, lowercase like the rest of the page.
+	const publishedLabel = (() => {
+		const parts = new Intl.DateTimeFormat('en-US', {
+			month: 'short',
+			day: '2-digit',
+			year: 'numeric',
+			timeZone: 'America/Denver'
+		}).formatToParts(new Date(lastCommit));
+		const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+		return `${get('month')} ${get('day')} ${get('year')}`.toLowerCase();
+	})();
+
 	type Hero = { kind: 'image'; src: string; alt: string } | { kind: 'gradient' };
 
 	type Project = {
@@ -436,7 +449,9 @@
 			</section>
 
 			<footer class="mt-16 border-t border-border pt-6">
-				<p class="font-mono text-xs text-muted-foreground">published 2026</p>
+				<p class="font-mono text-xs text-muted-foreground">
+					published <time datetime={lastCommit}>{publishedLabel}</time>
+				</p>
 			</footer>
 		</div>
 	</main>
